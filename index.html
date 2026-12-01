@@ -183,7 +183,7 @@
       align-items: center;
       justify-content: space-between;
       height: 72px;
-      gap: 24px;
+      gap: 20px;
     }
 
     .logo {
@@ -212,7 +212,7 @@
     .nav-list {
       display: flex;
       align-items: center;
-      gap: 32px;
+      gap: 28px;
     }
 
     .nav-link {
@@ -225,8 +225,14 @@
       color: var(--text-primary);
     }
 
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
     .header-cta {
-      padding: 10px 18px;
+      padding: 10px 16px;
       font-size: 0.875rem;
     }
 
@@ -259,7 +265,7 @@
       z-index: 99;
       padding: 32px 24px;
       flex-direction: column;
-      gap: 24px;
+      gap: 16px;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
@@ -273,7 +279,8 @@
     .mobile-nav-list {
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 16px;
+      margin-bottom: 8px;
     }
 
     .mobile-nav-link {
@@ -795,6 +802,12 @@
       line-height: 1.1;
     }
 
+    .calc-summary-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
     .calc-summary .btn {
       width: 100%;
     }
@@ -1035,9 +1048,9 @@
       }
     }
 
-    @media (max-width: 860px) {
+    @media (max-width: 960px) {
       .nav,
-      .header-cta {
+      .header-actions {
         display: none;
       }
 
@@ -1123,10 +1136,16 @@
         </ul>
       </nav>
 
-      <a href="https://t.me/wirty_work" target="_blank" rel="noopener noreferrer" class="btn btn-primary header-cta">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-        Написать в Telegram
-      </a>
+      <div class="header-actions">
+        <a href="mailto:wirty_dev@gmail.com" class="btn btn-secondary header-cta">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          Написать на почту
+        </a>
+        <a href="https://t.me/wirty_work" target="_blank" rel="noopener noreferrer" class="btn btn-primary header-cta">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+          Написать в Telegram
+        </a>
+      </div>
 
       <button type="button" class="burger" id="burgerBtn" aria-label="Открыть меню" aria-expanded="false">
         <svg id="burgerIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
@@ -1145,6 +1164,10 @@
     <a href="https://t.me/wirty_work" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
       Написать в Telegram
+    </a>
+    <a href="mailto:wirty_dev@gmail.com" class="btn btn-secondary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+      Написать на почту
     </a>
   </div>
 
@@ -1166,6 +1189,10 @@
           <a href="https://t.me/wirty_work" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
             Обсудить проект в Telegram
+          </a>
+          <a href="mailto:wirty_dev@gmail.com" class="btn btn-secondary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            Написать на почту
           </a>
           <a href="#calculator" class="btn btn-secondary">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
@@ -1377,11 +1404,17 @@
               <div class="summary-total-price" id="summaryPrice">5 000 ₽</div>
             </div>
 
-            <a href="https://t.me/wirty_work" target="_blank" rel="noopener noreferrer" class="btn btn-primary" id="tgCalcBtn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-              Отправить этот расчет в Telegram
-            </a>
-            <p class="summary-note">Нажатие откроет Telegram с уже заполненным текстом вашего расчета. Ни к чему не обязывает.</p>
+            <div class="calc-summary-actions">
+              <a href="https://t.me/wirty_work" target="_blank" rel="noopener noreferrer" class="btn btn-primary" id="tgCalcBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                Отправить этот расчет в Telegram
+              </a>
+              <a href="mailto:wirty_dev@gmail.com" class="btn btn-secondary" id="mailCalcBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                Отправить расчет на почту
+              </a>
+            </div>
+            <p class="summary-note">Нажатие откроет Telegram или почтовый клиент с уже заполненным текстом вашего расчета. Ни к чему не обязывает.</p>
           </div>
         </div>
       </div>
@@ -1497,15 +1530,23 @@
       <div class="container">
         <div class="cta-box reveal">
           <h2 class="cta-title">Нужен быстрый сайт без лишних переплат?</h2>
-          <p class="cta-subtitle">Напишите в Telegram — обсудим задачу, подскажу оптимальный формат и назову точные сроки уже сегодня.</p>
+          <p class="cta-subtitle">Напишите в Telegram или на почту — обсудим задачу, подскажу оптимальный формат и назову точные сроки уже сегодня.</p>
           <div class="cta-actions">
             <a href="https://t.me/wirty_work" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
               Написать в Telegram
             </a>
-            <button type="button" class="btn btn-secondary" id="copyNickBtn" data-nick="@wirty_work">
+            <a href="mailto:wirty_dev@gmail.com" class="btn btn-secondary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              Написать на почту
+            </a>
+            <button type="button" class="btn btn-secondary copy-btn" data-copy="@wirty_work" data-toast="Ник Telegram скопирован!">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
               Скопировать @wirty_work
+            </button>
+            <button type="button" class="btn btn-secondary copy-btn" data-copy="wirty_dev@gmail.com" data-toast="Почта скопирована!">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              Скопировать wirty_dev@gmail.com
             </button>
           </div>
         </div>
@@ -1517,14 +1558,14 @@
   <footer class="footer">
     <div class="container footer-inner">
       <div>&copy; <span id="currentYear">2026</span> wirty.dev — Частная веб-разработка на чистом коде</div>
-      <div>HTML5 &middot; CSS3 &middot; Vanilla JS</div>
+      <div><a href="mailto:wirty_dev@gmail.com" style="color: var(--text-secondary);">wirty_dev@gmail.com</a> &middot; HTML5 &middot; CSS3 &middot; Vanilla JS</div>
     </div>
   </footer>
 
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-    <span>Ник скопирован!</span>
+    <span id="toastText">Скопировано!</span>
   </div>
 
   <script>
@@ -1587,6 +1628,7 @@
 
       // Interactive Cost Calculator
       const TG_USERNAME = 'wirty_work';
+      const DEV_EMAIL = 'wirty_dev@gmail.com';
       const siteTypeInputs = document.querySelectorAll('input[name="siteType"]');
       const addonInputs = document.querySelectorAll('#addonsGroup input[type="checkbox"]');
       const summaryType = document.getElementById('summaryType');
@@ -1594,6 +1636,7 @@
       const summaryDays = document.getElementById('summaryDays');
       const summaryPrice = document.getElementById('summaryPrice');
       const tgCalcBtn = document.getElementById('tgCalcBtn');
+      const mailCalcBtn = document.getElementById('mailCalcBtn');
 
       function formatPrice(num) {
         return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
@@ -1650,6 +1693,10 @@
           '• Итого: ' + formatPrice(totalPrice) + ' (' + formatDays(totalDays) + ')';
 
         tgCalcBtn.href = 'https://t.me/' + TG_USERNAME + '?text=' + encodeURIComponent(message);
+        if (mailCalcBtn) {
+          const subject = 'Заявка на разработку сайта: ' + selectedType + ' (' + formatPrice(totalPrice) + ')';
+          mailCalcBtn.href = 'mailto:' + DEV_EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(message);
+        }
       }
 
       siteTypeInputs.forEach(function (input) {
@@ -1681,12 +1728,16 @@
         });
       });
 
-      // Copy Telegram Nick + Toast
-      const copyNickBtn = document.getElementById('copyNickBtn');
+      // Copy Telegram Nick / Email + Toast
+      const copyBtns = document.querySelectorAll('.copy-btn');
       const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
       let toastTimer = null;
 
-      function showToast() {
+      function showToast(text) {
+        if (toastText && text) {
+          toastText.textContent = text;
+        }
         toast.classList.add('is-visible');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () {
@@ -1694,18 +1745,23 @@
         }, 2500);
       }
 
-      copyNickBtn.addEventListener('click', function () {
-        const nick = copyNickBtn.dataset.nick;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(nick).then(showToast).catch(function () {
-            fallbackCopy(nick);
-          });
-        } else {
-          fallbackCopy(nick);
-        }
+      copyBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const value = btn.dataset.copy;
+          const msg = btn.dataset.toast || 'Скопировано!';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(value).then(function () {
+              showToast(msg);
+            }).catch(function () {
+              fallbackCopy(value, msg);
+            });
+          } else {
+            fallbackCopy(value, msg);
+          }
+        });
       });
 
-      function fallbackCopy(text) {
+      function fallbackCopy(text, msg) {
         const textarea = document.createElement('textarea');
         textarea.value = text;
         textarea.style.position = 'fixed';
@@ -1714,7 +1770,7 @@
         textarea.select();
         try {
           document.execCommand('copy');
-          showToast();
+          showToast(msg);
         } catch (err) {
           // Ignore copy errors
         }
