@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Разработка быстрых сайтов под ключ на чистом коде</title>
   <meta name="description"
     content="Создание быстрых лендингов и многостраничных сайтов на чистом коде (HTML5, CSS3, JS) без абонентской платы за конструкторы. Запуск от 2 дней.">
@@ -74,13 +74,14 @@
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.55;
-      overflow-x: hidden;
+      overflow-x: clip;
       max-width: 100%;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       padding-top: var(--hud-top);
-      padding-bottom: var(--hud-bottom);
+      padding-bottom: calc(var(--hud-bottom) + env(safe-area-inset-bottom, 0px));
       min-height: 100vh;
+      min-height: 100svh;
     }
 
     body.is-loading {
@@ -128,6 +129,7 @@
       z-index: 0;
       pointer-events: none;
       display: block;
+      transform: translateZ(0);
     }
 
     .grid-bg {
@@ -1990,7 +1992,9 @@
         --hud-bottom: 30px;
       }
 
-      /* Disable heavy glass blur on mobile cards for crisp 60fps */
+      /* Disable heavy glass blur on mobile cards and fixed HUD bars for crisp 60fps on iOS WebKit */
+      .header,
+      .hud-bottom,
       .hero-content,
       .project-card,
       .calc-wrapper,
@@ -1999,7 +2003,26 @@
       .cta-box {
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
+      }
+
+      .header,
+      .hud-bottom {
+        background-color: #0A0A0A;
+      }
+
+      .hero-content,
+      .project-card,
+      .calc-wrapper,
+      .steps-grid,
+      .faq-layout,
+      .cta-box {
         background-color: #0B0B0B;
+      }
+
+      .mobile-menu {
+        bottom: calc(var(--hud-bottom) + env(safe-area-inset-bottom, 0px));
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
       }
 
       .container {
@@ -2022,8 +2045,8 @@
 
       .hud-corner--tl { top: calc(var(--hud-top) + 4px); left: 4px; }
       .hud-corner--tr { top: calc(var(--hud-top) + 4px); right: 4px; }
-      .hud-corner--bl { bottom: calc(var(--hud-bottom) + 4px); left: 4px; }
-      .hud-corner--br { bottom: calc(var(--hud-bottom) + 4px); right: 4px; }
+      .hud-corner--bl { bottom: calc(var(--hud-bottom) + env(safe-area-inset-bottom, 0px) + 4px); left: 4px; }
+      .hud-corner--br { bottom: calc(var(--hud-bottom) + env(safe-area-inset-bottom, 0px) + 4px); right: 4px; }
 
       .logo {
         padding: 0 14px;
@@ -2392,6 +2415,8 @@
       /* Bottom HUD Telemetry Compact */
       .hud-bottom {
         grid-template-columns: auto 1fr auto;
+        height: calc(var(--hud-bottom) + env(safe-area-inset-bottom, 0px));
+        padding-bottom: env(safe-area-inset-bottom, 0px);
       }
 
       .hud-cell--coords,
@@ -2414,7 +2439,7 @@
       .toast {
         left: 14px;
         right: 14px;
-        bottom: calc(var(--hud-bottom) + 12px);
+        bottom: calc(var(--hud-bottom) + env(safe-area-inset-bottom, 0px) + 12px);
         justify-content: center;
         font-size: 0.72rem;
       }
@@ -3444,7 +3469,8 @@
         burgerBtn.setAttribute('aria-expanded', String(isOpen));
         burgerBtn.setAttribute('aria-label', isOpen ? 'Закрыть меню' : 'Открыть меню');
         if (burgerLabel) burgerLabel.textContent = isOpen ? 'CLOSE' : 'MENU';
-        document.body.style.overflow = isOpen ? 'hidden' : '';
+        document.documentElement.style.overflowY = isOpen ? 'hidden' : '';
+        document.body.style.overflowY = isOpen ? 'hidden' : '';
         if (lenis) {
           if (isOpen) lenis.stop(); else lenis.start();
         }
@@ -3488,10 +3514,15 @@
         if (hudY) hudY.textContent = pad4(pointer.y);
       }, { passive: true });
 
+      let lastHudPct = -1;
+      let hudScrollDirty = true;
+
       function updateScrollHud() {
         const scrollTop = window.scrollY || document.documentElement.scrollTop;
         const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
         const pct = Math.min(100, Math.max(0, Math.round((scrollTop / maxScroll) * 100)));
+        if (pct === lastHudPct) return;
+        lastHudPct = pct;
         if (hudScrollBar) hudScrollBar.style.width = pct + '%';
         if (hudScrollPct) {
           hudScrollPct.textContent = (pct < 10 ? '00' : (pct < 100 ? '0' : '')) + pct + '%';
@@ -3746,8 +3777,10 @@
 
         function paint(imgEl) {
           if (imgEl && imgEl.naturalWidth > 0 && imgEl.naturalHeight > 0) {
-            const targetW = Math.min(2048, imgEl.naturalWidth);
-            const targetH = Math.min(2048, imgEl.naturalHeight);
+            const maxTex = (isMobile || isCoarsePointer) ? 1024 : 2048;
+            const texScale = Math.min(1, maxTex / Math.max(imgEl.naturalWidth, imgEl.naturalHeight));
+            const targetW = Math.max(1, Math.round(imgEl.naturalWidth * texScale));
+            const targetH = Math.max(1, Math.round(imgEl.naturalHeight * texScale));
             if (c.width !== targetW || c.height !== targetH) {
               c.width = targetW;
               c.height = targetH;
@@ -4193,7 +4226,7 @@
         }
 
         webglActive = true;
-        const dprCap = isMobile ? 1.5 : 2;
+        const dprCap = (isMobile || isCoarsePointer) ? 1.15 : 2;
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap));
         renderer.setSize(window.innerWidth, window.innerHeight, false);
         renderer.outputEncoding = THREE.sRGBEncoding;
@@ -4233,7 +4266,7 @@
           } else {
             rawEnvTex.encoding = THREE.sRGBEncoding;
           }
-          if (typeof THREE.PMREMGenerator === 'function') {
+          if (!isMobile && !isCoarsePointer && typeof THREE.PMREMGenerator === 'function') {
             const pmrem = new THREE.PMREMGenerator(renderer);
             pmrem.compileEquirectangularShader();
             const envRT = pmrem.fromEquirectangular(rawEnvTex);
@@ -4267,6 +4300,9 @@
         const rimBack = new THREE.DirectionalLight(0xff3b00, 2.3);
         rimBack.position.set(-3.5, 2.5, -5.0);
         scene.add(rimBack);
+        if (isMobile || isCoarsePointer) {
+          scene.add(new THREE.HemisphereLight(0xeef3ff, 0x262936, 1.35));
+        }
 
         // ---- HERO BRUTALIST SCULPTURE ----
         heroSculpture = new THREE.Group();
@@ -4334,7 +4370,7 @@
         scene.add(heroSculpture);
 
         // ---- 3D METALLIC LAPTOP + IPHONE PRO SHOWCASES (CRISP PNG TEXTURES) ----
-        const maxAniso = renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 16;
+        const maxAniso = (isMobile || isCoarsePointer) ? 2 : (renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 16);
         laptop1 = createProjectShowcase(
           {
             texturePath: 'urist-desktop.png',
@@ -4399,15 +4435,34 @@
 
         upgradeShowcasesWithGLB([laptop1, laptop2, laptop3]);
 
-        // Resize Handler
+        // Resize Handler (never refresh ScrollTrigger when iOS address bar changes only innerHeight during scroll)
+        let lastWinW = window.innerWidth;
+        let mobileResizeTimer = null;
         window.addEventListener('resize', function () {
-          isMobile = window.innerWidth < 768;
-          const cap = isMobile ? 1.5 : 2;
+          const curW = window.innerWidth;
+          const curH = window.innerHeight;
+          const widthChanged = Math.abs(curW - lastWinW) >= 2;
+          lastHudPct = -1;
+          hudScrollDirty = true;
+
+          if (!widthChanged && (isMobile || isCoarsePointer)) {
+            clearTimeout(mobileResizeTimer);
+            mobileResizeTimer = setTimeout(function () {
+              camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+              camera.updateProjectionMatrix();
+              renderer.setSize(window.innerWidth, window.innerHeight, false);
+            }, 140);
+            return;
+          }
+
+          lastWinW = curW;
+          isMobile = curW < 768;
+          const cap = (isMobile || isCoarsePointer) ? 1.15 : 2;
           camera.fov = isMobile ? 46 : 40;
-          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.aspect = curW / Math.max(1, curH);
           camera.updateProjectionMatrix();
           renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cap));
-          renderer.setSize(window.innerWidth, window.innerHeight, false);
+          renderer.setSize(curW, curH, false);
           animState.camZ = isMobile ? 8.6 : 6.8;
 
           if (typeof ScrollTrigger !== 'undefined') {
@@ -4431,18 +4486,19 @@
       // ========================================
       if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
         gsap.registerPlugin(ScrollTrigger);
+        ScrollTrigger.config({ ignoreMobileResize: true });
 
         if (lenis) {
           lenis.on('scroll', function () {
             ScrollTrigger.update();
-            updateScrollHud();
+            hudScrollDirty = true;
           });
         } else {
-          window.addEventListener('scroll', updateScrollHud, { passive: true });
+          window.addEventListener('scroll', function () { hudScrollDirty = true; }, { passive: true });
         }
 
-        if (!reducedMotion) {
-          // Reveal HTML modules cleanly on scroll
+        if (!reducedMotion && !isMobile && !isCoarsePointer) {
+          // Reveal HTML modules cleanly on scroll (desktop only; stays instant & flicker-free on iOS WebKit)
           gsap.utils.toArray('.gsap-reveal').forEach(function (el) {
             gsap.fromTo(
               el,
@@ -4460,7 +4516,9 @@
               }
             );
           });
+        }
 
+        if (!reducedMotion) {
           // 3D Scroll Choreography (works identically on Desktop & Mobile via slot projection)
           if (webglActive) {
             // Hero Sculpture subtle spin & recede as Hero scrolls out
@@ -4617,7 +4675,7 @@
           }
         }
       } else {
-        window.addEventListener('scroll', updateScrollHud, { passive: true });
+        window.addEventListener('scroll', function () { hudScrollDirty = true; }, { passive: true });
       }
       updateScrollHud();
 
@@ -4652,6 +4710,32 @@
       let lastFpsStamp = performance.now();
       let canvasHasPixels = true;
 
+      const slotInRange = {
+        hero: true,
+        lap1: true,
+        lap2: true,
+        lap3: true
+      };
+      if (typeof IntersectionObserver !== 'undefined') {
+        const slotObserver = new IntersectionObserver(function (entries) {
+          for (let i = 0; i < entries.length; i++) {
+            const key = entries[i].target.dataset.slotKey;
+            if (key) slotInRange[key] = entries[i].isIntersecting;
+          }
+        }, { rootMargin: '420px 0px' });
+        [
+          [slotHeroEl, 'hero'],
+          [slotLaptop1El, 'lap1'],
+          [slotLaptop2El, 'lap2'],
+          [slotLaptop3El, 'lap3']
+        ].forEach(function (pair) {
+          if (pair[0]) {
+            pair[0].dataset.slotKey = pair[1];
+            slotObserver.observe(pair[0]);
+          }
+        });
+      }
+
       function stepDragReturn(st, now) {
         if (st.active) return;
         st.rotY += st.velY;
@@ -4669,10 +4753,14 @@
       function mainLoop(now) {
         requestAnimationFrame(mainLoop);
 
-        // 1. Preloader, Text Scramble & Price Counter (all inside single rAF)
+        // 1. Preloader, Text Scramble, Price Counter & HUD Scroll % (all inside single rAF)
         stepPreloader(now);
         stepScrambleJobs(now);
         stepPriceAnim(now);
+        if (hudScrollDirty) {
+          hudScrollDirty = false;
+          updateScrollHud();
+        }
 
         // 2. Lenis smooth scroll tick
         if (lenis) {
@@ -4718,8 +4806,13 @@
           // Hero Sculpture projected into #slotHero (fits cleanly inside mobile viewport, breakout on desktop)
           if (heroSculpture) {
             const heroZ = animState.heroOffsetZ;
-            projectSlot(slotHeroEl, heroZ, 4.4, 4.4, isMobile ? 0.86 : 1.32, isMobile ? 0.78 : 1.38, heroProj);
-            heroSculpture.visible = heroProj.visible;
+            if (slotInRange.hero) {
+              projectSlot(slotHeroEl, heroZ, 4.4, 4.4, isMobile ? 0.86 : 1.32, isMobile ? 0.78 : 1.38, heroProj);
+              heroSculpture.visible = heroProj.visible;
+            } else {
+              heroProj.visible = false;
+              heroSculpture.visible = false;
+            }
             if (heroProj.visible) {
               anyVisible = true;
               const s = heroProj.scale * animState.heroScaleMul;
@@ -4745,8 +4838,13 @@
           // Showcase 1: 3D Laptop + 3D iPhone Pro (СТОП БЕСПРЕДЕЛ)
           if (laptop1) {
             const z1 = animState.lap1OffsetZ;
-            projectSlot(slotLaptop1El, z1, 4.65, 2.55, isMobile ? 0.88 : 1.24, isMobile ? 0.72 : 1.32, lap1Proj);
-            laptop1.visible = lap1Proj.visible;
+            if (slotInRange.lap1) {
+              projectSlot(slotLaptop1El, z1, 4.65, 2.55, isMobile ? 0.80 : 1.24, isMobile ? 0.68 : 1.32, lap1Proj);
+              laptop1.visible = lap1Proj.visible;
+            } else {
+              lap1Proj.visible = false;
+              laptop1.visible = false;
+            }
             if (lap1Proj.visible) {
               anyVisible = true;
               const s1 = lap1Proj.scale;
@@ -4775,8 +4873,13 @@
           // Showcase 2: 3D Laptop + 3D iPhone Pro (APEX DETAILING)
           if (laptop2) {
             const z2 = animState.lap2OffsetZ;
-            projectSlot(slotLaptop2El, z2, 4.65, 2.55, isMobile ? 0.88 : 1.24, isMobile ? 0.72 : 1.32, lap2Proj);
-            laptop2.visible = lap2Proj.visible;
+            if (slotInRange.lap2) {
+              projectSlot(slotLaptop2El, z2, 4.65, 2.55, isMobile ? 0.80 : 1.24, isMobile ? 0.68 : 1.32, lap2Proj);
+              laptop2.visible = lap2Proj.visible;
+            } else {
+              lap2Proj.visible = false;
+              laptop2.visible = false;
+            }
             if (lap2Proj.visible) {
               anyVisible = true;
               const s2 = lap2Proj.scale;
@@ -4805,8 +4908,13 @@
           // Showcase 3: 3D Laptop + 3D iPhone Pro (MONOLITH)
           if (laptop3) {
             const z3 = animState.lap3OffsetZ;
-            projectSlot(slotLaptop3El, z3, 4.65, 2.55, isMobile ? 0.88 : 1.24, isMobile ? 0.72 : 1.32, lap3Proj);
-            laptop3.visible = lap3Proj.visible;
+            if (slotInRange.lap3) {
+              projectSlot(slotLaptop3El, z3, 4.65, 2.55, isMobile ? 0.80 : 1.24, isMobile ? 0.68 : 1.32, lap3Proj);
+              laptop3.visible = lap3Proj.visible;
+            } else {
+              lap3Proj.visible = false;
+              laptop3.visible = false;
+            }
             if (lap3Proj.visible) {
               anyVisible = true;
               const s3 = lap3Proj.scale;
@@ -4960,9 +5068,13 @@
             trigger.setAttribute('aria-expanded', 'true');
           }
 
-          if (typeof ScrollTrigger !== 'undefined') {
-            setTimeout(function () { ScrollTrigger.refresh(); }, 320);
-          }
+          setTimeout(function () {
+            lastHudPct = -1;
+            hudScrollDirty = true;
+            if (typeof ScrollTrigger !== 'undefined' && !isMobile && !isCoarsePointer) {
+              ScrollTrigger.refresh();
+            }
+          }, 320);
         });
       });
 
