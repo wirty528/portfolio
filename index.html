@@ -3248,6 +3248,7 @@
 
   <!-- CDN Libraries: Three.js + GSAP + ScrollTrigger + Lenis -->
   <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/examples/js/loaders/GLTFLoader.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js"></script>
@@ -4094,7 +4095,88 @@
         rig.userData.lidPivot = laptop.userData.lidPivot;
         rig.userData.phone = phone;
         rig.userData.phoneSide = phoneSide;
+        rig.userData.laptopGroup = laptop;
+        laptop.traverse(function (ch) {
+          if (ch.isMesh && ch.material && ch.material.map) {
+            rig.userData.desktopScreenMat = ch.material;
+          }
+        });
+        phone.traverse(function (ch) {
+          if (ch.isMesh && ch.material && ch.material.map) {
+            rig.userData.mobileScreenMat = ch.material;
+          }
+        });
         return rig;
+      }
+
+      function upgradeShowcasesWithGLB(rigs) {
+        if (typeof THREE.GLTFLoader !== 'function' || window.location.protocol === 'file:') return;
+        const loader = new THREE.GLTFLoader();
+
+        function normalizeAndBind(root, targetWidth, screenMat) {
+          const box = new THREE.Box3().setFromObject(root);
+          const size = new THREE.Vector3();
+          const center = new THREE.Vector3();
+          box.getSize(size);
+          box.getCenter(center);
+
+          const maxDim = Math.max(size.x, 0.001);
+          const scale = targetWidth / maxDim;
+          root.scale.setScalar(scale);
+          root.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
+
+          let lidPivot = null;
+          root.traverse(function (obj) {
+            if (obj.name === 'LidPivot') {
+              lidPivot = obj;
+            }
+            if (obj.isMesh) {
+              if (obj.name === 'Screen' && screenMat) {
+                obj.material = screenMat;
+              } else if (obj.material && obj.material.isMeshStandardMaterial) {
+                obj.material.envMapIntensity = 1.5;
+                obj.material.needsUpdate = true;
+              }
+            }
+          });
+          return lidPivot;
+        }
+
+        loader.load('models/macbook.glb', function (gltf) {
+          rigs.forEach(function (rig) {
+            const mac = gltf.scene.clone(true);
+            const lid = normalizeAndBind(mac, 3.32, rig.userData.desktopScreenMat);
+            const holder = new THREE.Group();
+            holder.add(mac);
+            holder.position.copy(rig.userData.laptopGroup.position);
+            holder.rotation.copy(rig.userData.laptopGroup.rotation);
+            rig.remove(rig.userData.laptopGroup);
+            rig.add(holder);
+            rig.userData.laptopGroup = holder;
+            if (lid) {
+              rig.userData.lidPivot = lid;
+            }
+          });
+        });
+
+        loader.load('models/iphone18pro.glb', function (gltf) {
+          rigs.forEach(function (rig) {
+            const iph = gltf.scene.clone(true);
+            normalizeAndBind(iph, 0.96, rig.userData.mobileScreenMat);
+            const b = new THREE.Box3().setFromObject(iph);
+            const c = new THREE.Vector3();
+            b.getCenter(c);
+            iph.position.y -= c.y;
+
+            const holder = new THREE.Group();
+            holder.add(iph);
+            holder.position.copy(rig.userData.phone.position);
+            holder.rotation.copy(rig.userData.phone.rotation);
+            rig.remove(rig.userData.phone);
+            rig.add(holder);
+            rig.userData.phone = holder;
+          });
+        });
       }
 
       function initWebGL() {
@@ -4314,6 +4396,8 @@
         scene.add(laptop1);
         scene.add(laptop2);
         scene.add(laptop3);
+
+        upgradeShowcasesWithGLB([laptop1, laptop2, laptop3]);
 
         // Resize Handler
         window.addEventListener('resize', function () {
